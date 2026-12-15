@@ -1,0 +1,86 @@
+{
+  "ontologyRid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-fushin-v1",
+  "ontologyApiName": "cloudItonamiAppItonamiFushin",
+  "ontologySha256": "73240f2de52ade23a60d0946dd4e6bc59367b25fdafc941a152707cfe22258f0",
+  "ontologyMetadataSha256": "29ec3a75bca5815b209510ab1e144feaeb5b9cd40160bf98edfc98431b312732",
+  "sdkTreeSha256": "aaa358289032596b297bd1bc6c277862847ccc68f532de8b719db7d79bc4da2b",
+  "fileCount": 19,
+  "files": [
+    {
+      "path": "sdk/OntologyMetadata.ts",
+      "sha256": "b2b2004ccf5a46a5d08fe7c86568612cfd07cf67a5330e879bd42345f3dad8c2"
+    },
+    {
+      "path": "sdk/index.ts",
+      "sha256": "026117c6571fe354dbaadd32bc816fe630b2a5699986730cb8dde34a924fa994"
+    },
+    {
+      "path": "sdk/ontology/actions.ts",
+      "sha256": "e12984ed558e5c9cb96273883febfbab21041e5ae1a8933e5fc56291c023c60f"
+    },
+    {
+      "path": "sdk/ontology/actions/approveNamedPartyScenario.ts",
+      "sha256": "9f889d33e48b5bceae1a6b1930fe9e223af212baf0377dcc04af8b04e772c515"
+    },
+    {
+      "path": "sdk/ontology/actions/escalateResponseRecord.ts",
+      "sha256": "484b0d5da79d294a613181541660e7a1d5bdcc3076ad3397d83a0075e8e2b01f"
+    },
+    {
+      "path": "sdk/ontology/actions/ingestBenchmarkSeed.ts",
+      "sha256": "ba57ef22b795d4d6d0b75aa33bfd4a7aae9ccc0f8094dcb286fbdbeea02066ee"
+    },
+    {
+      "path": "sdk/ontology/actions/runSystemDynamicsSimulation.ts",
+      "sha256": "61e6702cb06340e19eda8227ad79e3fdd4b2bfdd8f03ba0dd93294e5edb00c28"
+    },
+    {
+      "path": "sdk/ontology/actions/updateAssetCondition.ts",
+      "sha256": "e7fb4f6b0e575dbbd727bd82b72893248f78d31e43885f1746564348b807cc46"
+    },
+    {
+      "path": "sdk/ontology/agents.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    },
+    {
+      "path": "sdk/ontology/interfaces.ts",
+      "sha256": "880015bae18831f601d8d4b2bac91a534e2cc2b1b79c6e75658dbf90cf86e3b5"
+    },
+    {
+      "path": "sdk/ontology/interfaces/DomainGovernedArtifact.ts",
+      "sha256": "29811fe85347e8fbd677e6de0c2bf9fab2f938d3a6a606cff4fe93e4de8940f5"
+    },
+    {
+      "path": "sdk/ontology/objects.ts",
+      "sha256": "4fdb7a34445cfc9676caf810506bdaf4e96b2f38b41dd06c63fefd5c33f579be"
+    },
+    {
+      "path": "sdk/ontology/objects/BenchmarkJurisdiction.ts",
+      "sha256": "bdd2b7812bf47f7fa50456b174997d09af3d38280461b0b71e3351a3d23e0088"
+    },
+    {
+      "path": "sdk/ontology/objects/BenchmarkSeed.ts",
+      "sha256": "84c6ffc1402dcc585bdabca89ee0b6db1fb189ce1e2e4a30d935de8280178d11"
+    },
+    {
+      "path": "sdk/ontology/objects/InfrastructureAsset.ts",
+      "sha256": "bfc6b63d2f37c8e245fff369f57623a363b97ec600e75608884c18b5bd58d01b"
+    },
+    {
+      "path": "sdk/ontology/objects/NamedPartyScenario.ts",
+      "sha256": "de3d010a6e2f16cc3246b5870b83eb0f349ff3e16cd19a42a759adbf6bdd4562"
+    },
+    {
+      "path": "sdk/ontology/objects/ResponseRecord.ts",
+      "sha256": "c86561df8d77eaacf76725dd96079880309f2c468a13da165fbe497569c317c9"
+    },
+    {
+      "path": "sdk/ontology/objects/SystemDynamicsScenario.ts",
+      "sha256": "86ffe02820383457f65b7e61fd5611ba73a22cc005d7f25aaffe37a93e0d7e82"
+    },
+    {
+      "path": "sdk/ontology/queries.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    }
+  ]
+}
