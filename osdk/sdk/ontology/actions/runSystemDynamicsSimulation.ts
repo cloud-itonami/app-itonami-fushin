@@ -11,11 +11,17 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace runSystemDynamicsSimulation {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    cohortSize: {
-      displayName: 'CohortSize';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
-      nullable: false;
-      type: 'integer';
+      nullable: true;
+      type: 'string';
+    };
+    convergenceScore: {
+      displayName: 'ConvergenceScore';
+      multiplicity: false;
+      nullable: true;
+      type: 'double';
     };
     createdAt: {
       displayName: 'CreatedAt';
@@ -41,35 +47,53 @@ export namespace runSystemDynamicsSimulation {
       nullable: false;
       type: 'string';
     };
+    feedbackLoopCount: {
+      displayName: 'FeedbackLoopCount';
+      multiplicity: false;
+      nullable: false;
+      type: 'integer';
+    };
     governanceStatus: {
       displayName: 'GovernanceStatus';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    isGlobalScope: {
-      displayName: 'IsGlobalScope';
+    isApproved: {
+      displayName: 'IsApproved';
       multiplicity: false;
       nullable: true;
       type: 'boolean';
     };
-    responseSpeedupFactor: {
-      displayName: 'ResponseSpeedupFactor';
+    lastRunAt: {
+      displayName: 'LastRunAt';
       multiplicity: false;
-      nullable: false;
-      type: 'double';
+      nullable: true;
+      type: 'timestamp';
     };
-    scenarioId: {
-      displayName: 'ScenarioId';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    scenarioName: {
+      displayName: 'ScenarioName';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    simulationStart: {
-      displayName: 'SimulationStart';
+    simulationHorizonYears: {
+      displayName: 'SimulationHorizonYears';
       multiplicity: false;
-      nullable: true;
-      type: 'timestamp';
+      nullable: false;
+      type: 'integer';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -86,10 +110,12 @@ export namespace runSystemDynamicsSimulation {
   };
 
   /**
-   * Execute a system-dynamics simulation for a faster-response cohort scenario.
+   * Execute a system-dynamics simulation run for the specified scenario, updating the convergence score and last-run timestamp.
    */
   export interface Params {
-    readonly cohortSize: ActionParam.PrimitiveType<'integer'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly convergenceScore?: ActionParam.PrimitiveType<'double'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -99,15 +125,21 @@ export namespace runSystemDynamicsSimulation {
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
+    readonly feedbackLoopCount: ActionParam.PrimitiveType<'integer'>;
+
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isGlobalScope?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly isApproved?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly responseSpeedupFactor: ActionParam.PrimitiveType<'double'>;
+    readonly lastRunAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
-    readonly scenarioId: ActionParam.PrimitiveType<'string'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly simulationStart?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly scenarioName: ActionParam.PrimitiveType<'string'>;
+
+    readonly simulationHorizonYears: ActionParam.PrimitiveType<'integer'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +149,7 @@ export namespace runSystemDynamicsSimulation {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Execute a system-dynamics simulation for a faster-response cohort scenario.
+     * Execute a system-dynamics simulation run for the specified scenario, updating the convergence score and last-run timestamp.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: runSystemDynamicsSimulation.Params,
@@ -132,29 +164,33 @@ export namespace runSystemDynamicsSimulation {
 }
 
 /**
- * Execute a system-dynamics simulation for a faster-response cohort scenario.
+ * Execute a system-dynamics simulation run for the specified scenario, updating the convergence score and last-run timestamp.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"integer">} cohortSize
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"double">} [convergenceScore]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
+ * @param {ActionParam.PrimitiveType<"integer">} feedbackLoopCount
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isGlobalScope]
- * @param {ActionParam.PrimitiveType<"double">} responseSpeedupFactor
- * @param {ActionParam.PrimitiveType<"string">} scenarioId
- * @param {ActionParam.PrimitiveType<"timestamp">} [simulationStart]
+ * @param {ActionParam.PrimitiveType<"boolean">} [isApproved]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [lastRunAt]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} scenarioName
+ * @param {ActionParam.PrimitiveType<"integer">} simulationHorizonYears
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface runSystemDynamicsSimulation extends ActionDefinition<runSystemDynamicsSimulation.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'runSystemDynamicsSimulation';
-    description: 'Execute a system-dynamics simulation for a faster-response cohort scenario.';
+    description: 'Execute a system-dynamics simulation run for the specified scenario, updating the convergence score and last-run timestamp.';
     displayName: 'Run System Dynamics Simulation';
     modifiedEntities: {
       SystemDynamicsScenario: {

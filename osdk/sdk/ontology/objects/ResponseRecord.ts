@@ -2,7 +2,7 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { InfrastructureAsset } from './InfrastructureAsset.js';
-import type { BenchmarkSeed } from './BenchmarkSeed.js';
+import type { NamedPartyScenario } from './NamedPartyScenario.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,31 +18,47 @@ import type {
 
 export namespace ResponseRecord {
   export type PropertyKeys =
-    | 'costYen'
+    | 'canonicalTargetId'
+    | 'completedAt'
+    | 'costEstimate'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
+    | 'escalationLevel'
     | 'executionMode'
     | 'governanceStatus'
-    | 'initiatedAt'
-    | 'responseDays'
-    | 'responseId'
-    | 'responseStatus'
+    | 'isEscalated'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'responseDurationHours'
+    | 'responseType'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
     readonly asset: $SingleLinkAccessor<InfrastructureAsset>;
-    readonly benchmarkSeed: $SingleLinkAccessor<BenchmarkSeed>;
+    readonly namedPartyScenarios: $SingleLinkAccessor<NamedPartyScenario>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CostYen'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly costYen: $PropType['double'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CompletedAt'
+     */
+    readonly completedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CostEstimate'
+     */
+    readonly costEstimate: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
@@ -64,6 +80,12 @@ export namespace ResponseRecord {
     /**
      *   property status: active
      *
+     *   display name: 'EscalationLevel'
+     */
+    readonly escalationLevel: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
@@ -76,27 +98,33 @@ export namespace ResponseRecord {
     /**
      *   property status: active
      *
-     *   display name: 'InitiatedAt'
+     *   display name: 'IsEscalated'
      */
-    readonly initiatedAt: $PropType['timestamp'] | undefined;
+    readonly isEscalated: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ResponseDays'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly responseDays: $PropType['integer'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ResponseId'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly responseId: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ResponseStatus'
+     *   display name: 'ResponseDurationHours'
      */
-    readonly responseStatus: $PropType['string'] | undefined;
+    readonly responseDurationHours: $PropType['double'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ResponseType'
+     */
+    readonly responseType: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -139,7 +167,7 @@ export interface ResponseRecord extends $ObjectTypeDefinition {
     strictProps: ResponseRecord.StrictProps;
     requiredProps: 'entityId';
     apiName: 'ResponseRecord';
-    description: 'A logged maintenance or repair response event for an infrastructure asset, capturing timing and outcome.';
+    description: 'A logged maintenance or repair response event tied to an infrastructure asset, used for performance analysis.';
     displayName: 'Response Record';
     icon: {
       type: 'blueprint';
@@ -148,14 +176,14 @@ export interface ResponseRecord extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
       asset: $ObjectMetadata.Link<InfrastructureAsset, false>;
-      benchmarkSeed: $ObjectMetadata.Link<BenchmarkSeed, false>;
+      namedPartyScenarios: $ObjectMetadata.Link<NamedPartyScenario, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -164,9 +192,21 @@ export interface ResponseRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CostYen'
+       *   display name: 'CanonicalTargetId'
        */
-      costYen: $PropertyDef<'double', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CompletedAt'
+       */
+      completedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CostEstimate'
+       */
+      costEstimate: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -188,6 +228,12 @@ export interface ResponseRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'EscalationLevel'
+       */
+      escalationLevel: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
@@ -200,27 +246,33 @@ export interface ResponseRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'InitiatedAt'
+       *   display name: 'IsEscalated'
        */
-      initiatedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      isEscalated: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ResponseDays'
+       *   display name: 'OntologyVerificationState'
        */
-      responseDays: $PropertyDef<'integer', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ResponseId'
+       *   display name: 'RepositoryAnchorId'
        */
-      responseId: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ResponseStatus'
+       *   display name: 'ResponseDurationHours'
        */
-      responseStatus: $PropertyDef<'string', 'nullable', 'single'>;
+      responseDurationHours: $PropertyDef<'double', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ResponseType'
+       */
+      responseType: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

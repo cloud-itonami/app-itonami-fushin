@@ -6,111 +6,131 @@
   (:version 1)
   (:schema-version "kotoba/oac/v1")
   (:status :active-companion)
-  (:as-of "2026-12-15")
+  (:verification-state :hypothesis)
+  (:as-of "2026-12-16")
   (:authority "cloud-itonami/app-itonami-fushin")
   (:iri-base "https://itonami.cloud/ns/fushin-infra-response#")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba"])
 
   (class :fushin-infra-response/InfrastructureAsset
     (:extends [:kotoba/Resource])
-    (:implements [:fushin-infra-response/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :fushin-infra-response/entityId)
-    (:required [:fushin-infra-response/entityId :fushin-infra-response/assetId :fushin-infra-response/assetType :fushin-infra-response/jurisdictionCode :fushin-infra-response/conditionScore :fushin-infra-response/lastInspectionDate])
-    (:invariant "Every BenchmarkSeed must have a sourceRegistry matching one of the approved registry identifiers (benchmark-seed or benchmark-seed-global).")
-    (:meaning "Domain invariant enforcing that benchmark seeds are only ingested from approved registries."))
-
-  (class :fushin-infra-response/ResponseRecord
-    (:extends [:kotoba/Resource])
-    (:implements [:fushin-infra-response/DomainGovernedArtifact])
-    (:primary-key :fushin-infra-response/entityId)
-    (:required [:fushin-infra-response/entityId :fushin-infra-response/responseId :fushin-infra-response/responseDays :fushin-infra-response/responseStatus :fushin-infra-response/costYen :fushin-infra-response/initiatedAt])
-    (:invariant "A NamedPartyScenario with isCouncilApproved=false must not have any associated analysis outputs or linked ResponseRecords.")
-    (:meaning "Governance invariant enforcing council approval for named-party scenarios."))
-
-  (class :fushin-infra-response/BenchmarkJurisdiction
-    (:extends [:kotoba/Resource])
-    (:implements [:fushin-infra-response/DomainGovernedArtifact])
-    (:primary-key :fushin-infra-response/entityId)
-    (:required [:fushin-infra-response/entityId :fushin-infra-response/jurisdictionId :fushin-infra-response/jurisdictionName :fushin-infra-response/scopeLevel :fushin-infra-response/populationCount :fushin-infra-response/benchmarkSeedDate])
-    (:invariant "When a SystemDynamicsScenario has isGlobalScope=true, its cohortSize must be greater than or equal to the number of BenchmarkJurisdictions a")
-    (:meaning "ADR-2608176500 invariant ensuring global scope takes priority over Japan-domestic refinement."))
-
-  (class :fushin-infra-response/SystemDynamicsScenario
-    (:extends [:kotoba/Resource])
-    (:implements [:fushin-infra-response/DomainGovernedArtifact])
-    (:primary-key :fushin-infra-response/entityId)
-    (:required [:fushin-infra-response/entityId :fushin-infra-response/scenarioId :fushin-infra-response/cohortSize :fushin-infra-response/responseSpeedupFactor :fushin-infra-response/simulationStart :fushin-infra-response/isGlobalScope])
-    (:invariant "The ratio of max to min permitProcessingDays across all BenchmarkSeeds within a single BenchmarkJurisdiction must not exceed 24x, reflecting")
-    (:meaning "Data quality invariant capturing the documented spread in response times across jurisdictions."))
-
-  (class :fushin-infra-response/NamedPartyScenario
-    (:extends [:kotoba/Resource])
-    (:implements [:fushin-infra-response/DomainGovernedArtifact])
-    (:primary-key :fushin-infra-response/entityId)
-    (:required [:fushin-infra-response/entityId :fushin-infra-response/scenarioId :fushin-infra-response/partyName :fushin-infra-response/isCouncilApproved :fushin-infra-response/approvalDate :fushin-infra-response/analysisDepth])
-    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
-    (:meaning "A scenario actor for analyzing specific named municipalities or cities, gated by council approval per ADR-2608176500."))
+    (:required [:fushin-infra-response/entityId :fushin-infra-response/assetType :fushin-infra-response/jurisdictionCode :fushin-infra-response/conditionScore :fushin-infra-response/lastInspectionDate :fushin-infra-response/repairUrgency :fushin-infra-response/isOperational])
+    (:invariant "An asset with conditionScore below 25.0 and repairUrgency of 'critical' must have at least one ResponseRecord with escalationLevel of 'emerg")
+    (:meaning "Governs the lifecycle state transitions of infrastructure assets from inspection through repair to decommission."))
 
   (class :fushin-infra-response/BenchmarkSeed
     (:extends [:kotoba/Resource])
-    (:implements [:fushin-infra-response/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :fushin-infra-response/entityId)
-    (:required [:fushin-infra-response/entityId :fushin-infra-response/seedId :fushin-infra-response/sourceRegistry :fushin-infra-response/permitProcessingDays :fushin-infra-response/ingestedAt :fushin-infra-response/dataQualityScore])
-    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
-    (:meaning "A seed data record ingested into the fushin benchmark registry, representing a single jurisdiction-level data point."))
+    (:required [:fushin-infra-response/entityId :fushin-infra-response/sourceRegistry :fushin-infra-response/jurisdictionScope :fushin-infra-response/metricCount :fushin-infra-response/ingestedAt :fushin-infra-response/isGlobalScope])
+    (:invariant "A BenchmarkSeed with isGlobalScope of true must have a validationDigest matching the SHA-256 of its sourceRegistry payload before executionM")
+    (:meaning "Controls the admission pipeline for benchmark seeds from registry ingestion through validation to execution eligibility."))
 
-  (relation :fushin-infra-response/assetResponseRecord
+  (class :fushin-infra-response/BenchmarkJurisdiction
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :fushin-infra-response/entityId)
+    (:required [:fushin-infra-response/entityId :fushin-infra-response/jurisdictionName :fushin-infra-response/jurisdictionLevel :fushin-infra-response/parentJurisdictionId :fushin-infra-response/populationEstimate :fushin-infra-response/permitProcessingDays :fushin-infra-response/responseGapIndex])
+    (:invariant "A BenchmarkJurisdiction with jurisdictionLevel of 'prefecture' must have a non-null parentJurisdictionId referencing a jurisdiction with jur")
+    (:meaning "Enforces the hierarchical relationship between jurisdictions (country > state > prefecture) for benchmark rollup calculations."))
+
+  (class :fushin-infra-response/ResponseRecord
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :fushin-infra-response/entityId)
+    (:required [:fushin-infra-response/entityId :fushin-infra-response/responseType :fushin-infra-response/responseDurationHours :fushin-infra-response/costEstimate :fushin-infra-response/completedAt :fushin-infra-response/escalationLevel :fushin-infra-response/isEscalated])
+    (:invariant "A ResponseRecord with responseDurationHours exceeding 48.0 and escalationLevel of 'routine' must be re-evaluated; if isEscalated is false, t")
+    (:meaning "Defines the escalation thresholds and routing rules for maintenance response records based on duration, cost, and urgency."))
+
+  (class :fushin-infra-response/SystemDynamicsScenario
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :fushin-infra-response/entityId)
+    (:required [:fushin-infra-response/entityId :fushin-infra-response/scenarioName :fushin-infra-response/simulationHorizonYears :fushin-infra-response/feedbackLoopCount :fushin-infra-response/lastRunAt :fushin-infra-response/convergenceScore :fushin-infra-response/isApproved])
+    (:invariant "A NamedPartyScenario with isCouncilApproved of false must have approvedAt as null; setting isCouncilApproved to true requires approvedAt to")
+    (:meaning "Enforces the council-approval gate on named-party scenarios before any analysis or data access is permitted."))
+
+  (class :fushin-infra-response/NamedPartyScenario
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :fushin-infra-response/entityId)
+    (:required [:fushin-infra-response/entityId :fushin-infra-response/partyName :fushin-infra-response/partyJurisdictionCode :fushin-infra-response/analysisScope :fushin-infra-response/approvedAt :fushin-infra-response/isCouncilApproved :fushin-infra-response/reviewDeadline])
+    (:invariant "A SystemDynamicsScenario with convergenceScore below 0.85 must not have isApproved set to true; the scenario must be re-run until convergenc")
+    (:meaning "Guarantees that system-dynamics simulation results meet minimum convergence quality before being used for policy analysis."))
+
+  (relation :fushin-infra-response/assetResponseRecords
     (:from :fushin-infra-response/InfrastructureAsset)
     (:to :fushin-infra-response/ResponseRecord)
     (:foreign-key :fushin-infra-response/entityId))
 
-  (relation :fushin-infra-response/jurisdictionBenchmarkSeed
+  (relation :fushin-infra-response/jurisdictionBenchmarkSeeds
     (:from :fushin-infra-response/BenchmarkJurisdiction)
     (:to :fushin-infra-response/BenchmarkSeed)
     (:foreign-key :fushin-infra-response/entityId))
 
-  (relation :fushin-infra-response/jurisdictionSystemDynamicsScenario
-    (:from :fushin-infra-response/BenchmarkJurisdiction)
-    (:to :fushin-infra-response/SystemDynamicsScenario)
+  (relation :fushin-infra-response/scenarioSystemDynamics
+    (:from :fushin-infra-response/SystemDynamicsScenario)
+    (:to :fushin-infra-response/BenchmarkJurisdiction)
     (:foreign-key :fushin-infra-response/entityId))
 
-  (relation :fushin-infra-response/namedPartyScenarioJurisdiction
-    (:from :fushin-infra-response/BenchmarkJurisdiction)
-    (:to :fushin-infra-response/NamedPartyScenario)
+  (relation :fushin-infra-response/namedPartyJurisdiction
+    (:from :fushin-infra-response/NamedPartyScenario)
+    (:to :fushin-infra-response/BenchmarkJurisdiction)
     (:foreign-key :fushin-infra-response/entityId))
 
-  (relation :fushin-infra-response/benchmarkSeedResponseRecord
-    (:from :fushin-infra-response/BenchmarkSeed)
+  (relation :fushin-infra-response/namedPartyResponseRecords
+    (:from :fushin-infra-response/NamedPartyScenario)
     (:to :fushin-infra-response/ResponseRecord)
     (:foreign-key :fushin-infra-response/entityId))
+
+  (cross-relation :fushin-infra-response/fushinInfraResponseToRepositoryAnchor
+    (:from :fushin-infra-response/InfrastructureAsset)
+    (:target-ontology "west-manifest.governance-core")
+    (:to :gov/RepositoryAnchor)
+    (:foreign-key :fushin-infra-response/repositoryAnchorId))
+
+  (cross-relation :fushin-infra-response/fushinInfraResponseToCanonicalParent
+    (:from :fushin-infra-response/InfrastructureAsset)
+    (:target-ontology "itonami.oac.keisan.shushu")
+    (:to :oac/SekaiShushuDomain)
+    (:foreign-key :fushin-infra-response/canonicalTargetId))
 
   (action :fushin-infra-response/ingest-benchmark-seed
     (:target :fushin-infra-response/BenchmarkSeed)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Ingest a new benchmark seed record from a registry source into the fushin benchmark dataset."))
-
-  (action :fushin-infra-response/approve-named-party-scenario
-    (:target :fushin-infra-response/NamedPartyScenario)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Council-gated approval of a named municipality or city scenario per ADR-2608176500."))
-
-  (action :fushin-infra-response/run-system-dynamics-simulation
-    (:target :fushin-infra-response/SystemDynamicsScenario)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Execute a system-dynamics simulation for a faster-response cohort scenario."))
+    (:meaning "Ingest a new benchmark seed record from a national or global registry source, computing the validation digest and setting initial scope flags."))
 
   (action :fushin-infra-response/update-asset-condition
     (:target :fushin-infra-response/InfrastructureAsset)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Update the condition score and last inspection date for an infrastructure asset."))
+    (:meaning "Update the condition score and repair urgency of an infrastructure asset following a field inspection or assessment."))
 
   (action :fushin-infra-response/escalate-response-record
     (:target :fushin-infra-response/ResponseRecord)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Escalate a pending or in-progress response record for jurisdictional review."))
+    (:meaning "Escalate a response record to a higher review tier when response duration or cost exceeds threshold parameters."))
+
+  (action :fushin-infra-response/run-system-dynamics-simulation
+    (:target :fushin-infra-response/SystemDynamicsScenario)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Execute a system-dynamics simulation run for the specified scenario, updating the convergence score and last-run timestamp."))
+
+  (action :fushin-infra-response/approve-named-party-scenario
+    (:target :fushin-infra-response/NamedPartyScenario)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Grant council approval to a named-party scenario, enabling targeted municipality or city infrastructure-response analysis."))
 
 )

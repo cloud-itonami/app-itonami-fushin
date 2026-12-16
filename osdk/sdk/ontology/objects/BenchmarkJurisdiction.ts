@@ -19,32 +19,36 @@ import type {
 
 export namespace BenchmarkJurisdiction {
   export type PropertyKeys =
-    | 'benchmarkSeedDate'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'jurisdictionId'
+    | 'jurisdictionLevel'
     | 'jurisdictionName'
-    | 'populationCount'
-    | 'scopeLevel'
+    | 'ontologyVerificationState'
+    | 'parentJurisdictionId'
+    | 'permitProcessingDays'
+    | 'populationEstimate'
+    | 'repositoryAnchorId'
+    | 'responseGapIndex'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
     readonly benchmarkSeeds: BenchmarkSeed.ObjectSet;
-    readonly namedPartyScenarios: NamedPartyScenario.ObjectSet;
-    readonly systemDynamicsScenarios: SystemDynamicsScenario.ObjectSet;
+    readonly namedPartyScenarios: $SingleLinkAccessor<NamedPartyScenario>;
+    readonly scenario: $SingleLinkAccessor<SystemDynamicsScenario>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'BenchmarkSeedDate'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly benchmarkSeedDate: $PropType['timestamp'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -78,9 +82,9 @@ export namespace BenchmarkJurisdiction {
     /**
      *   property status: active
      *
-     *   display name: 'JurisdictionId'
+     *   display name: 'JurisdictionLevel'
      */
-    readonly jurisdictionId: $PropType['string'] | undefined;
+    readonly jurisdictionLevel: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -90,15 +94,39 @@ export namespace BenchmarkJurisdiction {
     /**
      *   property status: active
      *
-     *   display name: 'PopulationCount'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly populationCount: $PropType['integer'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ScopeLevel'
+     *   display name: 'ParentJurisdictionId'
      */
-    readonly scopeLevel: $PropType['string'] | undefined;
+    readonly parentJurisdictionId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'PermitProcessingDays'
+     */
+    readonly permitProcessingDays: $PropType['double'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'PopulationEstimate'
+     */
+    readonly populationEstimate: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ResponseGapIndex'
+     */
+    readonly responseGapIndex: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
@@ -141,7 +169,7 @@ export interface BenchmarkJurisdiction extends $ObjectTypeDefinition {
     strictProps: BenchmarkJurisdiction.StrictProps;
     requiredProps: 'entityId';
     apiName: 'BenchmarkJurisdiction';
-    description: 'A geographic or administrative unit (country, prefecture, state) used as a comparison scope in the fushin benchmark.';
+    description: 'A geographic jurisdiction (prefecture, state, or country) used as a comparison unit in infrastructure-response benchmarks.';
     displayName: 'Benchmark Jurisdiction';
     icon: {
       type: 'blueprint';
@@ -150,15 +178,15 @@ export interface BenchmarkJurisdiction extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
       benchmarkSeeds: $ObjectMetadata.Link<BenchmarkSeed, true>;
-      namedPartyScenarios: $ObjectMetadata.Link<NamedPartyScenario, true>;
-      systemDynamicsScenarios: $ObjectMetadata.Link<SystemDynamicsScenario, true>;
+      namedPartyScenarios: $ObjectMetadata.Link<NamedPartyScenario, false>;
+      scenario: $ObjectMetadata.Link<SystemDynamicsScenario, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -167,9 +195,9 @@ export interface BenchmarkJurisdiction extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'BenchmarkSeedDate'
+       *   display name: 'CanonicalTargetId'
        */
-      benchmarkSeedDate: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -203,9 +231,9 @@ export interface BenchmarkJurisdiction extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'JurisdictionId'
+       *   display name: 'JurisdictionLevel'
        */
-      jurisdictionId: $PropertyDef<'string', 'nullable', 'single'>;
+      jurisdictionLevel: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -215,15 +243,39 @@ export interface BenchmarkJurisdiction extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'PopulationCount'
+       *   display name: 'OntologyVerificationState'
        */
-      populationCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ScopeLevel'
+       *   display name: 'ParentJurisdictionId'
        */
-      scopeLevel: $PropertyDef<'string', 'nullable', 'single'>;
+      parentJurisdictionId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'PermitProcessingDays'
+       */
+      permitProcessingDays: $PropertyDef<'double', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'PopulationEstimate'
+       */
+      populationEstimate: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ResponseGapIndex'
+       */
+      responseGapIndex: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *

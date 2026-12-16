@@ -2,6 +2,8 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { ResponseRecord } from './ResponseRecord.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,20 +19,26 @@ import type {
 
 export namespace InfrastructureAsset {
   export type PropertyKeys =
-    | 'assetId'
     | 'assetType'
+    | 'canonicalTargetId'
     | 'conditionScore'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
+    | 'isOperational'
     | 'jurisdictionCode'
     | 'lastInspectionDate'
+    | 'ontologyVerificationState'
+    | 'repairUrgency'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
     readonly responseRecords: ResponseRecord.ObjectSet;
   }
 
@@ -38,15 +46,15 @@ export namespace InfrastructureAsset {
     /**
      *   property status: active
      *
-     *   display name: 'AssetId'
-     */
-    readonly assetId: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'AssetType'
      */
     readonly assetType: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -86,6 +94,12 @@ export namespace InfrastructureAsset {
     /**
      *   property status: active
      *
+     *   display name: 'IsOperational'
+     */
+    readonly isOperational: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'JurisdictionCode'
      */
     readonly jurisdictionCode: $PropType['string'] | undefined;
@@ -95,6 +109,24 @@ export namespace InfrastructureAsset {
      *   display name: 'LastInspectionDate'
      */
     readonly lastInspectionDate: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepairUrgency'
+     */
+    readonly repairUrgency: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -146,12 +178,14 @@ export interface InfrastructureAsset extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
       responseRecords: $ObjectMetadata.Link<ResponseRecord, true>;
     };
     pluralDisplayName: '';
@@ -161,15 +195,15 @@ export interface InfrastructureAsset extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'AssetId'
-       */
-      assetId: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'AssetType'
        */
       assetType: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -209,6 +243,12 @@ export interface InfrastructureAsset extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'IsOperational'
+       */
+      isOperational: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'JurisdictionCode'
        */
       jurisdictionCode: $PropertyDef<'string', 'nullable', 'single'>;
@@ -218,6 +258,24 @@ export interface InfrastructureAsset extends $ObjectTypeDefinition {
        *   display name: 'LastInspectionDate'
        */
       lastInspectionDate: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepairUrgency'
+       */
+      repairUrgency: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

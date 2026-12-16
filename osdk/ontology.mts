@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,51 +34,92 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-fushin under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
@@ -90,111 +134,19 @@ export const objInfrastructureAsset = defineObject({
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    assetId: str(),
     assetType: str(),
     jurisdictionCode: str(),
     conditionScore: dbl(),
     lastInspectionDate: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objResponseRecord = defineObject({
-  apiName: "ResponseRecord",
-  displayName: "Response Record",
-  pluralDisplayName: "Response Records",
-  description: "A logged maintenance or repair response event for an infrastructure asset, capturing timing and outcome.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    responseId: str(),
-    responseDays: int(),
-    responseStatus: str(),
-    costYen: dbl(),
-    initiatedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objBenchmarkJurisdiction = defineObject({
-  apiName: "BenchmarkJurisdiction",
-  displayName: "Benchmark Jurisdiction",
-  pluralDisplayName: "Benchmark Jurisdictions",
-  description: "A geographic or administrative unit (country, prefecture, state) used as a comparison scope in the fushin benchmark.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    jurisdictionId: str(),
-    jurisdictionName: str(),
-    scopeLevel: str(),
-    populationCount: int(),
-    benchmarkSeedDate: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objSystemDynamicsScenario = defineObject({
-  apiName: "SystemDynamicsScenario",
-  displayName: "System Dynamics Scenario",
-  pluralDisplayName: "System Dynamics Scenarios",
-  description: "A scenario actor modeling how a cohort of faster-responding jurisdictions propagates through the system-dynamics simulation.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    scenarioId: str(),
-    cohortSize: int(),
-    responseSpeedupFactor: dbl(),
-    simulationStart: ts(),
-    isGlobalScope: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objNamedPartyScenario = defineObject({
-  apiName: "NamedPartyScenario",
-  displayName: "Named Party Scenario",
-  pluralDisplayName: "Named Party Scenarios",
-  description: "A scenario actor for analyzing specific named municipalities or cities, gated by council approval per ADR-2608176500.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    scenarioId: str(),
-    partyName: str(),
-    isCouncilApproved: bool(),
-    approvalDate: ts(),
-    analysisDepth: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repairUrgency: str(),
+    isOperational: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -204,28 +156,143 @@ export const objBenchmarkSeed = defineObject({
   apiName: "BenchmarkSeed",
   displayName: "Benchmark Seed",
   pluralDisplayName: "Benchmark Seeds",
-  description: "A seed data record ingested into the fushin benchmark registry, representing a single jurisdiction-level data point.",
+  description: "A data seed record ingested from national or global registries to populate comparative infrastructure-response metrics.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    seedId: str(),
     sourceRegistry: str(),
-    permitProcessingDays: int(),
+    jurisdictionScope: str(),
+    metricCount: int(),
     ingestedAt: ts(),
-    dataQualityScore: dbl(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    isGlobalScope: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const linkAssetResponseRecord = defineLink({
-  apiName: "assetResponseRecord",
+export const objBenchmarkJurisdiction = defineObject({
+  apiName: "BenchmarkJurisdiction",
+  displayName: "Benchmark Jurisdiction",
+  pluralDisplayName: "Benchmark Jurisdictions",
+  description: "A geographic jurisdiction (prefecture, state, or country) used as a comparison unit in infrastructure-response benchmarks.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    jurisdictionName: str(),
+    jurisdictionLevel: str(),
+    parentJurisdictionId: str(),
+    populationEstimate: int(),
+    permitProcessingDays: dbl(),
+    responseGapIndex: dbl(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objResponseRecord = defineObject({
+  apiName: "ResponseRecord",
+  displayName: "Response Record",
+  pluralDisplayName: "Response Records",
+  description: "A logged maintenance or repair response event tied to an infrastructure asset, used for performance analysis.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    responseType: str(),
+    responseDurationHours: dbl(),
+    costEstimate: dbl(),
+    completedAt: ts(),
+    escalationLevel: str(),
+    isEscalated: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objSystemDynamicsScenario = defineObject({
+  apiName: "SystemDynamicsScenario",
+  displayName: "System Dynamics Scenario",
+  pluralDisplayName: "System Dynamics Scenarios",
+  description: "A simulation scenario modeling infrastructure maintenance feedback loops and long-term system behavior.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    scenarioName: str(),
+    simulationHorizonYears: int(),
+    feedbackLoopCount: int(),
+    lastRunAt: ts(),
+    convergenceScore: dbl(),
+    isApproved: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objNamedPartyScenario = defineObject({
+  apiName: "NamedPartyScenario",
+  displayName: "Named Party Scenario",
+  pluralDisplayName: "Named Party Scenarios",
+  description: "A scenario involving specific named municipalities or cities for targeted infrastructure-response analysis, gated by council approval.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    partyName: str(),
+    partyJurisdictionCode: str(),
+    analysisScope: str(),
+    approvedAt: ts(),
+    isCouncilApproved: bool(),
+    reviewDeadline: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const linkAssetResponseRecords = defineLink({
+  apiName: "assetResponseRecords",
   one: {
     object: objInfrastructureAsset,
     metadata: {
@@ -247,8 +314,8 @@ export const linkAssetResponseRecord = defineLink({
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkJurisdictionBenchmarkSeed = defineLink({
-  apiName: "jurisdictionBenchmarkSeed",
+export const linkJurisdictionBenchmarkSeeds = defineLink({
+  apiName: "jurisdictionBenchmarkSeeds",
   one: {
     object: objBenchmarkJurisdiction,
     metadata: {
@@ -270,32 +337,41 @@ export const linkJurisdictionBenchmarkSeed = defineLink({
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkJurisdictionSystemDynamicsScenario = defineLink({
-  apiName: "jurisdictionSystemDynamicsScenario",
+export const linkScenarioSystemDynamics = defineLink({
+  apiName: "scenarioSystemDynamics",
   one: {
-    object: objBenchmarkJurisdiction,
+    object: objSystemDynamicsScenario,
     metadata: {
-      apiName: "systemDynamicsScenarios",
-      displayName: "systemDynamicsScenarios",
-      pluralDisplayName: "systemDynamicsScenarios",
+      apiName: "jurisdictions",
+      displayName: "jurisdictions",
+      pluralDisplayName: "jurisdictions",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objSystemDynamicsScenario,
+    object: objBenchmarkJurisdiction,
     metadata: {
-      apiName: "jurisdiction",
-      displayName: "jurisdiction",
-      pluralDisplayName: "jurisdiction",
+      apiName: "scenario",
+      displayName: "scenario",
+      pluralDisplayName: "scenario",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkNamedPartyScenarioJurisdiction = defineLink({
-  apiName: "namedPartyScenarioJurisdiction",
+export const linkNamedPartyJurisdiction = defineLink({
+  apiName: "namedPartyJurisdiction",
   one: {
+    object: objNamedPartyScenario,
+    metadata: {
+      apiName: "jurisdictions",
+      displayName: "jurisdictions",
+      pluralDisplayName: "jurisdictions",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
     object: objBenchmarkJurisdiction,
     metadata: {
       apiName: "namedPartyScenarios",
@@ -304,22 +380,13 @@ export const linkNamedPartyScenarioJurisdiction = defineLink({
       visibility: "NORMAL",
     },
   },
-  toMany: {
-    object: objNamedPartyScenario,
-    metadata: {
-      apiName: "jurisdiction",
-      displayName: "jurisdiction",
-      pluralDisplayName: "jurisdiction",
-      visibility: "NORMAL",
-    },
-  },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkBenchmarkSeedResponseRecord = defineLink({
-  apiName: "benchmarkSeedResponseRecord",
+export const linkNamedPartyResponseRecords = defineLink({
+  apiName: "namedPartyResponseRecords",
   one: {
-    object: objBenchmarkSeed,
+    object: objNamedPartyScenario,
     metadata: {
       apiName: "responseRecords",
       displayName: "responseRecords",
@@ -330,64 +397,72 @@ export const linkBenchmarkSeedResponseRecord = defineLink({
   toMany: {
     object: objResponseRecord,
     metadata: {
-      apiName: "benchmarkSeed",
-      displayName: "benchmarkSeed",
-      pluralDisplayName: "benchmarkSeed",
+      apiName: "namedPartyScenarios",
+      displayName: "namedPartyScenarios",
+      pluralDisplayName: "namedPartyScenarios",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "fushinInfraResponseToRepositoryAnchor",
+  one: {
+    object: extRepositoryAnchor as unknown as ObjectType,
+    metadata: {
+      apiName: "fushinInfraResponseGovernedRecords",
+      displayName: "fushinInfraResponseGovernedRecords",
+      pluralDisplayName: "fushinInfraResponseGovernedRecords",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objInfrastructureAsset,
+    metadata: {
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "fushinInfraResponseToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "fushinInfraResponseDomainItems",
+      displayName: "fushinInfraResponseDomainItems",
+      pluralDisplayName: "fushinInfraResponseDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objInfrastructureAsset,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
+});
+
 export const actionIngestBenchmarkSeed = defineCreateObjectAction({
   objectType: objBenchmarkSeed,
   apiName: "ingest-benchmark-seed",
   displayName: "Ingest Benchmark Seed",
-  description: "Ingest a new benchmark seed record from a registry source into the fushin benchmark dataset.",
+  description: "Ingest a new benchmark seed record from a national or global registry source, computing the validation digest and setting initial scope flags.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    seedId: reqStr(),
     sourceRegistry: reqStr(),
-    permitProcessingDays: reqInt(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionApproveNamedPartyScenario = defineCreateObjectAction({
-  objectType: objNamedPartyScenario,
-  apiName: "approve-named-party-scenario",
-  displayName: "Approve Named Party Scenario",
-  description: "Council-gated approval of a named municipality or city scenario per ADR-2608176500.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    scenarioId: reqStr(),
-    partyName: reqStr(),
-    isCouncilApproved: reqBool(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionRunSystemDynamicsSimulation = defineCreateObjectAction({
-  objectType: objSystemDynamicsScenario,
-  apiName: "run-system-dynamics-simulation",
-  displayName: "Run System Dynamics Simulation",
-  description: "Execute a system-dynamics simulation for a faster-response cohort scenario.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    scenarioId: reqStr(),
-    cohortSize: reqInt(),
-    responseSpeedupFactor: reqDbl(),
+    jurisdictionScope: reqStr(),
+    metricCount: reqInt(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -400,13 +475,13 @@ export const actionUpdateAssetCondition = defineCreateObjectAction({
   objectType: objInfrastructureAsset,
   apiName: "update-asset-condition",
   displayName: "Update Asset Condition",
-  description: "Update the condition score and last inspection date for an infrastructure asset.",
+  description: "Update the condition score and repair urgency of an infrastructure asset following a field inspection or assessment.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    assetId: reqStr(),
     assetType: reqStr(),
     jurisdictionCode: reqStr(),
+    conditionScore: reqDbl(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -419,13 +494,51 @@ export const actionEscalateResponseRecord = defineCreateObjectAction({
   objectType: objResponseRecord,
   apiName: "escalate-response-record",
   displayName: "Escalate Response Record",
-  description: "Escalate a pending or in-progress response record for jurisdictional review.",
+  description: "Escalate a response record to a higher review tier when response duration or cost exceeds threshold parameters.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    responseId: reqStr(),
-    responseDays: reqInt(),
-    responseStatus: reqStr(),
+    responseType: reqStr(),
+    responseDurationHours: reqDbl(),
+    costEstimate: reqDbl(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionRunSystemDynamicsSimulation = defineCreateObjectAction({
+  objectType: objSystemDynamicsScenario,
+  apiName: "run-system-dynamics-simulation",
+  displayName: "Run System Dynamics Simulation",
+  description: "Execute a system-dynamics simulation run for the specified scenario, updating the convergence score and last-run timestamp.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    scenarioName: reqStr(),
+    simulationHorizonYears: reqInt(),
+    feedbackLoopCount: reqInt(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionApproveNamedPartyScenario = defineCreateObjectAction({
+  objectType: objNamedPartyScenario,
+  apiName: "approve-named-party-scenario",
+  displayName: "Approve Named Party Scenario",
+  description: "Grant council approval to a named-party scenario, enabling targeted municipality or city infrastructure-response analysis.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    partyName: reqStr(),
+    partyJurisdictionCode: reqStr(),
+    analysisScope: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
