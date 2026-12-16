@@ -13,8 +13,10 @@ export * as $Interfaces from './ontology/interfaces.js';
 export {
   BenchmarkJurisdiction,
   BenchmarkSeed,
+  RepositoryAnchor,
   InfrastructureAsset,
   NamedPartyScenario,
+  SekaiShushuDomain,
   ResponseRecord,
   SystemDynamicsScenario,
 } from './ontology/objects.js';

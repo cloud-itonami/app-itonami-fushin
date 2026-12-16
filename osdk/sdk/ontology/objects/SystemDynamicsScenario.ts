@@ -17,30 +17,40 @@ import type {
 
 export namespace SystemDynamicsScenario {
   export type PropertyKeys =
-    | 'cohortSize'
+    | 'canonicalTargetId'
+    | 'convergenceScore'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
+    | 'feedbackLoopCount'
     | 'governanceStatus'
-    | 'isGlobalScope'
-    | 'responseSpeedupFactor'
-    | 'scenarioId'
-    | 'simulationStart'
+    | 'isApproved'
+    | 'lastRunAt'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'scenarioName'
+    | 'simulationHorizonYears'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly jurisdiction: $SingleLinkAccessor<BenchmarkJurisdiction>;
+    readonly jurisdictions: BenchmarkJurisdiction.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CohortSize'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly cohortSize: $PropType['integer'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ConvergenceScore'
+     */
+    readonly convergenceScore: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
@@ -68,33 +78,51 @@ export namespace SystemDynamicsScenario {
     /**
      *   property status: active
      *
+     *   display name: 'FeedbackLoopCount'
+     */
+    readonly feedbackLoopCount: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'IsGlobalScope'
+     *   display name: 'IsApproved'
      */
-    readonly isGlobalScope: $PropType['boolean'] | undefined;
+    readonly isApproved: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ResponseSpeedupFactor'
+     *   display name: 'LastRunAt'
      */
-    readonly responseSpeedupFactor: $PropType['double'] | undefined;
+    readonly lastRunAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ScenarioId'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly scenarioId: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SimulationStart'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly simulationStart: $PropType['timestamp'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ScenarioName'
+     */
+    readonly scenarioName: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SimulationHorizonYears'
+     */
+    readonly simulationHorizonYears: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -137,7 +165,7 @@ export interface SystemDynamicsScenario extends $ObjectTypeDefinition {
     strictProps: SystemDynamicsScenario.StrictProps;
     requiredProps: 'entityId';
     apiName: 'SystemDynamicsScenario';
-    description: 'A scenario actor modeling how a cohort of faster-responding jurisdictions propagates through the system-dynamics simulation.';
+    description: 'A simulation scenario modeling infrastructure maintenance feedback loops and long-term system behavior.';
     displayName: 'System Dynamics Scenario';
     icon: {
       type: 'blueprint';
@@ -146,13 +174,13 @@ export interface SystemDynamicsScenario extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      jurisdiction: $ObjectMetadata.Link<BenchmarkJurisdiction, false>;
+      jurisdictions: $ObjectMetadata.Link<BenchmarkJurisdiction, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -161,9 +189,15 @@ export interface SystemDynamicsScenario extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CohortSize'
+       *   display name: 'CanonicalTargetId'
        */
-      cohortSize: $PropertyDef<'integer', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ConvergenceScore'
+       */
+      convergenceScore: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -191,33 +225,51 @@ export interface SystemDynamicsScenario extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'FeedbackLoopCount'
+       */
+      feedbackLoopCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'IsGlobalScope'
+       *   display name: 'IsApproved'
        */
-      isGlobalScope: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isApproved: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ResponseSpeedupFactor'
+       *   display name: 'LastRunAt'
        */
-      responseSpeedupFactor: $PropertyDef<'double', 'nullable', 'single'>;
+      lastRunAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ScenarioId'
+       *   display name: 'OntologyVerificationState'
        */
-      scenarioId: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SimulationStart'
+       *   display name: 'RepositoryAnchorId'
        */
-      simulationStart: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ScenarioName'
+       */
+      scenarioName: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SimulationHorizonYears'
+       */
+      simulationHorizonYears: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *

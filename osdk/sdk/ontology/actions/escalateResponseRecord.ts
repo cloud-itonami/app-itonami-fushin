@@ -11,10 +11,22 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace escalateResponseRecord {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    costYen: {
-      displayName: 'CostYen';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
       nullable: true;
+      type: 'string';
+    };
+    completedAt: {
+      displayName: 'CompletedAt';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
+    };
+    costEstimate: {
+      displayName: 'CostEstimate';
+      multiplicity: false;
+      nullable: false;
       type: 'double';
     };
     createdAt: {
@@ -35,6 +47,12 @@ export namespace escalateResponseRecord {
       nullable: false;
       type: 'string';
     };
+    escalationLevel: {
+      displayName: 'EscalationLevel';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     executionMode: {
       displayName: 'ExecutionMode';
       multiplicity: false;
@@ -47,26 +65,32 @@ export namespace escalateResponseRecord {
       nullable: false;
       type: 'string';
     };
-    initiatedAt: {
-      displayName: 'InitiatedAt';
+    isEscalated: {
+      displayName: 'IsEscalated';
       multiplicity: false;
       nullable: true;
-      type: 'timestamp';
+      type: 'boolean';
     };
-    responseDays: {
-      displayName: 'ResponseDays';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
-      nullable: false;
-      type: 'integer';
-    };
-    responseId: {
-      displayName: 'ResponseId';
-      multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
-    responseStatus: {
-      displayName: 'ResponseStatus';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    responseDurationHours: {
+      displayName: 'ResponseDurationHours';
+      multiplicity: false;
+      nullable: false;
+      type: 'double';
+    };
+    responseType: {
+      displayName: 'ResponseType';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -86,10 +110,14 @@ export namespace escalateResponseRecord {
   };
 
   /**
-   * Escalate a pending or in-progress response record for jurisdictional review.
+   * Escalate a response record to a higher review tier when response duration or cost exceeds threshold parameters.
    */
   export interface Params {
-    readonly costYen?: ActionParam.PrimitiveType<'double'> | null;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly completedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly costEstimate: ActionParam.PrimitiveType<'double'>;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -97,17 +125,21 @@ export namespace escalateResponseRecord {
 
     readonly entityId: ActionParam.PrimitiveType<'string'>;
 
+    readonly escalationLevel?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly initiatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly isEscalated?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly responseDays: ActionParam.PrimitiveType<'integer'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly responseId: ActionParam.PrimitiveType<'string'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly responseStatus: ActionParam.PrimitiveType<'string'>;
+    readonly responseDurationHours: ActionParam.PrimitiveType<'double'>;
+
+    readonly responseType: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +149,7 @@ export namespace escalateResponseRecord {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Escalate a pending or in-progress response record for jurisdictional review.
+     * Escalate a response record to a higher review tier when response duration or cost exceeds threshold parameters.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: escalateResponseRecord.Params,
@@ -132,29 +164,33 @@ export namespace escalateResponseRecord {
 }
 
 /**
- * Escalate a pending or in-progress response record for jurisdictional review.
+ * Escalate a response record to a higher review tier when response duration or cost exceeds threshold parameters.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"double">} [costYen]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [completedAt]
+ * @param {ActionParam.PrimitiveType<"double">} costEstimate
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
+ * @param {ActionParam.PrimitiveType<"string">} [escalationLevel]
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"timestamp">} [initiatedAt]
- * @param {ActionParam.PrimitiveType<"integer">} responseDays
- * @param {ActionParam.PrimitiveType<"string">} responseId
- * @param {ActionParam.PrimitiveType<"string">} responseStatus
+ * @param {ActionParam.PrimitiveType<"boolean">} [isEscalated]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"double">} responseDurationHours
+ * @param {ActionParam.PrimitiveType<"string">} responseType
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface escalateResponseRecord extends ActionDefinition<escalateResponseRecord.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'escalateResponseRecord';
-    description: 'Escalate a pending or in-progress response record for jurisdictional review.';
+    description: 'Escalate a response record to a higher review tier when response duration or cost exceeds threshold parameters.';
     displayName: 'Escalate Response Record';
     modifiedEntities: {
       ResponseRecord: {

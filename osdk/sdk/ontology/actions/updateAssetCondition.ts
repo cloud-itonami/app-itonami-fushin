@@ -11,22 +11,22 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace updateAssetCondition {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    assetId: {
-      displayName: 'AssetId';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
     assetType: {
       displayName: 'AssetType';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     conditionScore: {
       displayName: 'ConditionScore';
       multiplicity: false;
-      nullable: true;
+      nullable: false;
       type: 'double';
     };
     createdAt: {
@@ -59,6 +59,12 @@ export namespace updateAssetCondition {
       nullable: false;
       type: 'string';
     };
+    isOperational: {
+      displayName: 'IsOperational';
+      multiplicity: false;
+      nullable: true;
+      type: 'boolean';
+    };
     jurisdictionCode: {
       displayName: 'JurisdictionCode';
       multiplicity: false;
@@ -70,6 +76,24 @@ export namespace updateAssetCondition {
       multiplicity: false;
       nullable: true;
       type: 'timestamp';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repairUrgency: {
+      displayName: 'RepairUrgency';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -86,14 +110,14 @@ export namespace updateAssetCondition {
   };
 
   /**
-   * Update the condition score and last inspection date for an infrastructure asset.
+   * Update the condition score and repair urgency of an infrastructure asset following a field inspection or assessment.
    */
   export interface Params {
-    readonly assetId: ActionParam.PrimitiveType<'string'>;
-
     readonly assetType: ActionParam.PrimitiveType<'string'>;
 
-    readonly conditionScore?: ActionParam.PrimitiveType<'double'> | null;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly conditionScore: ActionParam.PrimitiveType<'double'>;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -105,9 +129,17 @@ export namespace updateAssetCondition {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
+    readonly isOperational?: ActionParam.PrimitiveType<'boolean'> | null;
+
     readonly jurisdictionCode: ActionParam.PrimitiveType<'string'>;
 
     readonly lastInspectionDate?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repairUrgency?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +149,7 @@ export namespace updateAssetCondition {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Update the condition score and last inspection date for an infrastructure asset.
+     * Update the condition score and repair urgency of an infrastructure asset following a field inspection or assessment.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: updateAssetCondition.Params,
@@ -132,29 +164,33 @@ export namespace updateAssetCondition {
 }
 
 /**
- * Update the condition score and last inspection date for an infrastructure asset.
+ * Update the condition score and repair urgency of an infrastructure asset following a field inspection or assessment.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} assetId
  * @param {ActionParam.PrimitiveType<"string">} assetType
- * @param {ActionParam.PrimitiveType<"double">} [conditionScore]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"double">} conditionScore
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
+ * @param {ActionParam.PrimitiveType<"boolean">} [isOperational]
  * @param {ActionParam.PrimitiveType<"string">} jurisdictionCode
  * @param {ActionParam.PrimitiveType<"timestamp">} [lastInspectionDate]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repairUrgency]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface updateAssetCondition extends ActionDefinition<updateAssetCondition.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'updateAssetCondition';
-    description: 'Update the condition score and last inspection date for an infrastructure asset.';
+    description: 'Update the condition score and repair urgency of an infrastructure asset following a field inspection or assessment.';
     displayName: 'Update Asset Condition';
     modifiedEntities: {
       InfrastructureAsset: {

@@ -2,6 +2,7 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { BenchmarkJurisdiction } from './BenchmarkJurisdiction.js';
+import type { ResponseRecord } from './ResponseRecord.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,36 +18,47 @@ import type {
 
 export namespace NamedPartyScenario {
   export type PropertyKeys =
-    | 'analysisDepth'
-    | 'approvalDate'
+    | 'analysisScope'
+    | 'approvedAt'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
     | 'isCouncilApproved'
+    | 'ontologyVerificationState'
+    | 'partyJurisdictionCode'
     | 'partyName'
-    | 'scenarioId'
+    | 'repositoryAnchorId'
+    | 'reviewDeadline'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly jurisdiction: $SingleLinkAccessor<BenchmarkJurisdiction>;
+    readonly jurisdictions: BenchmarkJurisdiction.ObjectSet;
+    readonly responseRecords: ResponseRecord.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'AnalysisDepth'
+     *   display name: 'AnalysisScope'
      */
-    readonly analysisDepth: $PropType['string'] | undefined;
+    readonly analysisScope: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ApprovalDate'
+     *   display name: 'ApprovedAt'
      */
-    readonly approvalDate: $PropType['timestamp'] | undefined;
+    readonly approvedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -86,15 +98,33 @@ export namespace NamedPartyScenario {
     /**
      *   property status: active
      *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'PartyJurisdictionCode'
+     */
+    readonly partyJurisdictionCode: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'PartyName'
      */
     readonly partyName: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ScenarioId'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly scenarioId: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ReviewDeadline'
+     */
+    readonly reviewDeadline: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -137,7 +167,7 @@ export interface NamedPartyScenario extends $ObjectTypeDefinition {
     strictProps: NamedPartyScenario.StrictProps;
     requiredProps: 'entityId';
     apiName: 'NamedPartyScenario';
-    description: 'A scenario actor for analyzing specific named municipalities or cities, gated by council approval per ADR-2608176500.';
+    description: 'A scenario involving specific named municipalities or cities for targeted infrastructure-response analysis, gated by council approval.';
     displayName: 'Named Party Scenario';
     icon: {
       type: 'blueprint';
@@ -146,13 +176,14 @@ export interface NamedPartyScenario extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      jurisdiction: $ObjectMetadata.Link<BenchmarkJurisdiction, false>;
+      jurisdictions: $ObjectMetadata.Link<BenchmarkJurisdiction, true>;
+      responseRecords: $ObjectMetadata.Link<ResponseRecord, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -161,15 +192,21 @@ export interface NamedPartyScenario extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'AnalysisDepth'
+       *   display name: 'AnalysisScope'
        */
-      analysisDepth: $PropertyDef<'string', 'nullable', 'single'>;
+      analysisScope: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ApprovalDate'
+       *   display name: 'ApprovedAt'
        */
-      approvalDate: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      approvedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -209,15 +246,33 @@ export interface NamedPartyScenario extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'PartyJurisdictionCode'
+       */
+      partyJurisdictionCode: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'PartyName'
        */
       partyName: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ScenarioId'
+       *   display name: 'RepositoryAnchorId'
        */
-      scenarioId: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ReviewDeadline'
+       */
+      reviewDeadline: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *

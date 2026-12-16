@@ -2,7 +2,6 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { BenchmarkJurisdiction } from './BenchmarkJurisdiction.js';
-import type { ResponseRecord } from './ResponseRecord.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,37 +17,39 @@ import type {
 
 export namespace BenchmarkSeed {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'dataQualityScore'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
     | 'ingestedAt'
-    | 'permitProcessingDays'
-    | 'seedId'
+    | 'isGlobalScope'
+    | 'jurisdictionScope'
+    | 'metricCount'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'sourceRegistry'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
     readonly jurisdiction: $SingleLinkAccessor<BenchmarkJurisdiction>;
-    readonly responseRecords: ResponseRecord.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CreatedAt'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly createdAt: $PropType['timestamp'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'DataQualityScore'
+     *   display name: 'CreatedAt'
      */
-    readonly dataQualityScore: $PropType['double'] | undefined;
+    readonly createdAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -82,15 +83,33 @@ export namespace BenchmarkSeed {
     /**
      *   property status: active
      *
-     *   display name: 'PermitProcessingDays'
+     *   display name: 'IsGlobalScope'
      */
-    readonly permitProcessingDays: $PropType['integer'] | undefined;
+    readonly isGlobalScope: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SeedId'
+     *   display name: 'JurisdictionScope'
      */
-    readonly seedId: $PropType['string'] | undefined;
+    readonly jurisdictionScope: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'MetricCount'
+     */
+    readonly metricCount: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -139,7 +158,7 @@ export interface BenchmarkSeed extends $ObjectTypeDefinition {
     strictProps: BenchmarkSeed.StrictProps;
     requiredProps: 'entityId';
     apiName: 'BenchmarkSeed';
-    description: 'A seed data record ingested into the fushin benchmark registry, representing a single jurisdiction-level data point.';
+    description: 'A data seed record ingested from national or global registries to populate comparative infrastructure-response metrics.';
     displayName: 'Benchmark Seed';
     icon: {
       type: 'blueprint';
@@ -148,14 +167,13 @@ export interface BenchmarkSeed extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
       jurisdiction: $ObjectMetadata.Link<BenchmarkJurisdiction, false>;
-      responseRecords: $ObjectMetadata.Link<ResponseRecord, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -164,15 +182,15 @@ export interface BenchmarkSeed extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CreatedAt'
+       *   display name: 'CanonicalTargetId'
        */
-      createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'DataQualityScore'
+       *   display name: 'CreatedAt'
        */
-      dataQualityScore: $PropertyDef<'double', 'nullable', 'single'>;
+      createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -206,15 +224,33 @@ export interface BenchmarkSeed extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'PermitProcessingDays'
+       *   display name: 'IsGlobalScope'
        */
-      permitProcessingDays: $PropertyDef<'integer', 'nullable', 'single'>;
+      isGlobalScope: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SeedId'
+       *   display name: 'JurisdictionScope'
        */
-      seedId: $PropertyDef<'string', 'nullable', 'single'>;
+      jurisdictionScope: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'MetricCount'
+       */
+      metricCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

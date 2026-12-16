@@ -11,17 +11,17 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace ingestBenchmarkSeed {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
-    };
-    dataQualityScore: {
-      displayName: 'DataQualityScore';
-      multiplicity: false;
-      nullable: true;
-      type: 'double';
     };
     egressPermitted: {
       displayName: 'EgressPermitted';
@@ -53,16 +53,34 @@ export namespace ingestBenchmarkSeed {
       nullable: true;
       type: 'timestamp';
     };
-    permitProcessingDays: {
-      displayName: 'PermitProcessingDays';
+    isGlobalScope: {
+      displayName: 'IsGlobalScope';
+      multiplicity: false;
+      nullable: true;
+      type: 'boolean';
+    };
+    jurisdictionScope: {
+      displayName: 'JurisdictionScope';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    metricCount: {
+      displayName: 'MetricCount';
       multiplicity: false;
       nullable: false;
       type: 'integer';
     };
-    seedId: {
-      displayName: 'SeedId';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     sourceRegistry: {
@@ -86,12 +104,12 @@ export namespace ingestBenchmarkSeed {
   };
 
   /**
-   * Ingest a new benchmark seed record from a registry source into the fushin benchmark dataset.
+   * Ingest a new benchmark seed record from a national or global registry source, computing the validation digest and setting initial scope flags.
    */
   export interface Params {
-    readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly dataQualityScore?: ActionParam.PrimitiveType<'double'> | null;
+    readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -103,9 +121,15 @@ export namespace ingestBenchmarkSeed {
 
     readonly ingestedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
-    readonly permitProcessingDays: ActionParam.PrimitiveType<'integer'>;
+    readonly isGlobalScope?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly seedId: ActionParam.PrimitiveType<'string'>;
+    readonly jurisdictionScope: ActionParam.PrimitiveType<'string'>;
+
+    readonly metricCount: ActionParam.PrimitiveType<'integer'>;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly sourceRegistry: ActionParam.PrimitiveType<'string'>;
 
@@ -117,7 +141,7 @@ export namespace ingestBenchmarkSeed {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Ingest a new benchmark seed record from a registry source into the fushin benchmark dataset.
+     * Ingest a new benchmark seed record from a national or global registry source, computing the validation digest and setting initial scope flags.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: ingestBenchmarkSeed.Params,
@@ -132,21 +156,24 @@ export namespace ingestBenchmarkSeed {
 }
 
 /**
- * Ingest a new benchmark seed record from a registry source into the fushin benchmark dataset.
+ * Ingest a new benchmark seed record from a national or global registry source, computing the validation digest and setting initial scope flags.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"double">} [dataQualityScore]
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
  * @param {ActionParam.PrimitiveType<"timestamp">} [ingestedAt]
- * @param {ActionParam.PrimitiveType<"integer">} permitProcessingDays
- * @param {ActionParam.PrimitiveType<"string">} seedId
+ * @param {ActionParam.PrimitiveType<"boolean">} [isGlobalScope]
+ * @param {ActionParam.PrimitiveType<"string">} jurisdictionScope
+ * @param {ActionParam.PrimitiveType<"integer">} metricCount
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"string">} sourceRegistry
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
@@ -154,7 +181,7 @@ export namespace ingestBenchmarkSeed {
 export interface ingestBenchmarkSeed extends ActionDefinition<ingestBenchmarkSeed.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'ingestBenchmarkSeed';
-    description: 'Ingest a new benchmark seed record from a registry source into the fushin benchmark dataset.';
+    description: 'Ingest a new benchmark seed record from a national or global registry source, computing the validation digest and setting initial scope flags.';
     displayName: 'Ingest Benchmark Seed';
     modifiedEntities: {
       BenchmarkSeed: {

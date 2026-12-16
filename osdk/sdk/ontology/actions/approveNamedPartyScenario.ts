@@ -11,17 +11,23 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace approveNamedPartyScenario {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    analysisDepth: {
-      displayName: 'AnalysisDepth';
+    analysisScope: {
+      displayName: 'AnalysisScope';
       multiplicity: false;
-      nullable: true;
+      nullable: false;
       type: 'string';
     };
-    approvalDate: {
-      displayName: 'ApprovalDate';
+    approvedAt: {
+      displayName: 'ApprovedAt';
       multiplicity: false;
       nullable: true;
       type: 'timestamp';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     createdAt: {
       displayName: 'CreatedAt';
@@ -56,8 +62,20 @@ export namespace approveNamedPartyScenario {
     isCouncilApproved: {
       displayName: 'IsCouncilApproved';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'boolean';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    partyJurisdictionCode: {
+      displayName: 'PartyJurisdictionCode';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
     };
     partyName: {
       displayName: 'PartyName';
@@ -65,11 +83,17 @@ export namespace approveNamedPartyScenario {
       nullable: false;
       type: 'string';
     };
-    scenarioId: {
-      displayName: 'ScenarioId';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
+    };
+    reviewDeadline: {
+      displayName: 'ReviewDeadline';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -86,12 +110,14 @@ export namespace approveNamedPartyScenario {
   };
 
   /**
-   * Council-gated approval of a named municipality or city scenario per ADR-2608176500.
+   * Grant council approval to a named-party scenario, enabling targeted municipality or city infrastructure-response analysis.
    */
   export interface Params {
-    readonly analysisDepth?: ActionParam.PrimitiveType<'string'> | null;
+    readonly analysisScope: ActionParam.PrimitiveType<'string'>;
 
-    readonly approvalDate?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly approvedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -103,11 +129,17 @@ export namespace approveNamedPartyScenario {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isCouncilApproved: ActionParam.PrimitiveType<'boolean'>;
+    readonly isCouncilApproved?: ActionParam.PrimitiveType<'boolean'> | null;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly partyJurisdictionCode: ActionParam.PrimitiveType<'string'>;
 
     readonly partyName: ActionParam.PrimitiveType<'string'>;
 
-    readonly scenarioId: ActionParam.PrimitiveType<'string'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly reviewDeadline?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +149,7 @@ export namespace approveNamedPartyScenario {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Council-gated approval of a named municipality or city scenario per ADR-2608176500.
+     * Grant council approval to a named-party scenario, enabling targeted municipality or city infrastructure-response analysis.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: approveNamedPartyScenario.Params,
@@ -132,29 +164,33 @@ export namespace approveNamedPartyScenario {
 }
 
 /**
- * Council-gated approval of a named municipality or city scenario per ADR-2608176500.
+ * Grant council approval to a named-party scenario, enabling targeted municipality or city infrastructure-response analysis.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} [analysisDepth]
- * @param {ActionParam.PrimitiveType<"timestamp">} [approvalDate]
+ * @param {ActionParam.PrimitiveType<"string">} analysisScope
+ * @param {ActionParam.PrimitiveType<"timestamp">} [approvedAt]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} isCouncilApproved
+ * @param {ActionParam.PrimitiveType<"boolean">} [isCouncilApproved]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} partyJurisdictionCode
  * @param {ActionParam.PrimitiveType<"string">} partyName
- * @param {ActionParam.PrimitiveType<"string">} scenarioId
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [reviewDeadline]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface approveNamedPartyScenario extends ActionDefinition<approveNamedPartyScenario.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'approveNamedPartyScenario';
-    description: 'Council-gated approval of a named municipality or city scenario per ADR-2608176500.';
+    description: 'Grant council approval to a named-party scenario, enabling targeted municipality or city infrastructure-response analysis.';
     displayName: 'Approve Named Party Scenario';
     modifiedEntities: {
       NamedPartyScenario: {
